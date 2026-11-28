@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "bootstrap_wtf.html" as wtf %}
+
+{% block content %}
+    {% include '_post.html' %}
+
+    {% if post.author == current_user %}
+    <form action="{{ url_for('pin_post', id=post.id) }}" method="post" class="mb-3">
+        {{ form.hidden_tag() }}
+        {% if post.is_pinned %}
+        {{ form.submit(value='📌 Unpin', class_='btn btn-outline-secondary') }}
+        {% else %}
+        {{ form.submit(value='📌 Pin to profile', class_='btn btn-outline-primary') }}
+        {% endif %}
+    </form>
+    {% endif %}
+
+    <h4 class="mt-4">💬 Comments ({{ comments|length }})</h4>
+    {% for comment in comments %}
+    <div class="card mb-2">
+        <div class="card-body py-2">
+            <img src="{{ comment.author.avatar(24) }}">
+            <a href="{{ url_for('user', username=comment.author.username) }}">
+                <b>{{ comment.author.username }}</b>
+            </a>
+            <small class="text-muted">{{ moment(comment.timestamp).fromNow() }}</small>
+            <p class="mb-0 mt-1">{{ comment.body }}</p>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">No comments yet. Be the first!</p>
+    {% endfor %}
+
+    <div class="mt-3">
+        {{ wtf.quick_form(comment_form) }}
+    </div>
+
+    <p><a href="{{ url_for('index') }}">← Back to Home</a></p>
+{% endblock %}
